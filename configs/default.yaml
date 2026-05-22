@@ -1,0 +1,74 @@
+# SHORTCUT-MED default config — full grid for paper experiments
+# All paths relative to repo root unless absolute.
+
+seed: 0
+cache_dir: cache
+results_dir: results
+
+# Foundation models to audit. Order is paper presentation order.
+# Each entry has (name, cls, module). cls is looked up in module.
+foundation_models:
+  # ---- Vision-only baselines (general-purpose, ImageNet-trained) ----
+  - name: random_vit_b16
+    cls: RandomViTWrapper
+    module: shortcut_med.models.wrappers
+  - name: dinov2_hf
+    cls: DINOv2HFWrapper
+    module: shortcut_med.models.hf_wrappers
+  # ---- Medical foundation models ----
+  - name: biomedclip
+    cls: BiomedCLIPWrapper
+    module: shortcut_med.models.wrappers
+  - name: rad_dino
+    cls: RadDINOWrapper
+    module: shortcut_med.models.hf_wrappers
+  - name: medsiglip
+    cls: MedSigLIPWrapper
+    module: shortcut_med.models.hf_wrappers
+
+# Datasets and their configurations
+datasets:
+  ham10000:
+    cls: HAM10000
+    module: shortcut_med.data.ham10000
+    root: data/ham10000
+    tasks:
+      melanoma_vs_other: {type: binary, positive: [4]}
+      malignant_vs_benign: {type: binary, positive: [0, 1, 4]}
+    attributes: [sex, age_bin, dx_type, localization_id]
+
+  fitzpatrick17k:
+    cls: Fitzpatrick17k
+    module: shortcut_med.data.fitzpatrick17k
+    root: data/fitzpatrick17k
+    tasks:
+      malignant_vs_other: {type: binary, positive: [2]}
+      benign_vs_nonneoplastic: {type: binary, positive: [1]}
+    attributes: [fst_binary, fst_full]
+
+  nih_cxr14:
+    cls: NIHChestXray14
+    module: shortcut_med.data.nih_cxr14
+    root: data/nih_cxr14
+    tasks:
+      Cardiomegaly: {type: binary_label, label: Cardiomegaly}
+      Effusion: {type: binary_label, label: Effusion}
+      Pneumothorax: {type: binary_label, label: Pneumothorax}
+      Pneumonia: {type: binary_label, label: Pneumonia}
+    attributes: [sex, age_bin, view_position]
+
+probe:
+  C: 1.0
+  max_iter: 2000
+  class_weight: balanced
+
+audit:
+  n_boot: 200
+  alpha: 0.05
+  min_train: 200
+  min_test: 100
+  min_per_stratum: 30
+
+extraction:
+  batch_size: 32
+  num_workers: 4
